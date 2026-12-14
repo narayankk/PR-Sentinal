@@ -1,0 +1,16 @@
+{
+  "object_kind": "merge_request",
+  "project": {
+    "id": 101,
+    "name": "inventory-service"
+  },
+  "object_attributes": {
+    "id": 9042,
+    "iid": 42,
+    "title": "Add SGTIN-96 EPC decoding for RFID tag reads",
+    "description": "Decodes EPC values from tag reads into company prefix, item reference and serial number.",
+    "source_branch": "feature/DEMO-1001-epc-decoding",
+    "target_branch": "main",
+    "action": "open"
+  }
+}

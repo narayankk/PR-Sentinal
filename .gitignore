@@ -1,0 +1,33 @@
+# Maven
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# VS Code / Eclipse
+.vscode/
+.classpath
+.project
+.settings/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Local environment files (never commit real secrets)
+.env
+.env.*
+!.env.example
+
+# Local Spring profile with private settings such as the GitLab token (template: config/application-local.example.yml)
+application-local.yml
+application-local.properties

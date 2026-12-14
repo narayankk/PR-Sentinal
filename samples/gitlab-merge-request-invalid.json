@@ -1,0 +1,12 @@
+{
+  "object_kind": "merge_request",
+  "project": {
+    "name": "inventory-service"
+  },
+  "object_attributes": {
+    "iid": 42,
+    "title": "",
+    "target_branch": "main",
+    "action": "open"
+  }
+}

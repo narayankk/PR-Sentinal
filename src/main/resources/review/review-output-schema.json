@@ -1,0 +1,117 @@
+{
+  "type": "object",
+  "properties": {
+    "summary": {
+      "type": "string",
+      "description": "Short overall assessment, consistent with the criterion assessments and findings."
+    },
+    "acceptanceCriteria": {
+      "type": "array",
+      "description": "One entry per acceptance criterion (AC-1, AC-2, ...). Reason first, then give the status.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "description": "Acceptance criterion id exactly as given, e.g. AC-1." },
+          "checks": {
+            "type": "array",
+            "description": "One row per required behaviour or qualifier of the criterion, filled in before the status is chosen.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "requirement": { "type": "string", "description": "One required behaviour or qualifier, e.g. a comparison rule, an ordering, a boundary, an error." },
+                "code": { "type": "string", "description": "Where it is implemented: file, method and line, or \"not found\"." },
+                "actualBehaviour": { "type": "string", "description": "What that code actually does in Java, including which comparison, ordering or boundary it uses." },
+                "result": { "type": "string", "enum": ["SATISFIED", "NOT_SATISFIED", "UNKNOWN"] }
+              },
+              "required": ["requirement", "code", "actualBehaviour", "result"]
+            }
+          },
+          "testCoverage": {
+            "type": "string",
+            "description": "Which provided test exercises this criterion and with which values, or that no provided test does, or that no tests were provided."
+          },
+          "explanation": {
+            "type": "string",
+            "description": "Short conclusion drawn from the checks."
+          },
+          "evidence": {
+            "type": "array",
+            "description": "Smallest code quotes that prove the assessment. Required for IMPLEMENTED, PARTIALLY_IMPLEMENTED and NOT_IMPLEMENTED.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "filePath": { "type": "string", "description": "Path exactly as shown in the file headings." },
+                "startLine": { "type": "integer", "description": "First quoted line, from the line numbers shown." },
+                "endLine": { "type": "integer", "description": "Last quoted line." },
+                "snippet": { "type": "string", "description": "Code copied exactly from the source (without the line number prefix) or the diff." }
+              },
+              "required": ["filePath", "startLine", "endLine", "snippet"]
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": ["IMPLEMENTED", "PARTIALLY_IMPLEMENTED", "NOT_IMPLEMENTED", "CANNOT_ASSESS"],
+            "description": "IMPLEMENTED: every part visibly satisfied. PARTIALLY_IMPLEMENTED: some parts satisfied, at least one not. NOT_IMPLEMENTED: should be implemented but is not, or behaves differently. CANNOT_ASSESS: depends on code, configuration or behaviour not shown."
+          }
+        },
+        "required": ["id", "checks", "testCoverage", "status", "explanation", "evidence"]
+      }
+    },
+    "findings": {
+      "type": "array",
+      "description": "Issues that deserve developer attention, consistent with the criterion assessments. Empty if there are none.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": { "type": "string", "description": "Specific one-line statement of the issue." },
+          "description": {
+            "type": "string",
+            "description": "What the code does, why it is a problem, and the code path involved. No generic advice."
+          },
+          "evidence": {
+            "type": "array",
+            "description": "Smallest code quotes that directly support the finding. For missing tests: the related test file, or the untested changed code when no related tests exist.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "filePath": { "type": "string", "description": "Path exactly as shown in the file headings." },
+                "startLine": { "type": "integer", "description": "First quoted line, from the line numbers shown." },
+                "endLine": { "type": "integer", "description": "Last quoted line." },
+                "snippet": { "type": "string", "description": "Code copied exactly from the source (without the line number prefix) or the diff." }
+              },
+              "required": ["filePath", "startLine", "endLine", "snippet"]
+            }
+          },
+          "acceptanceCriterionId": { "type": "string", "description": "Related acceptance criterion id, or \"\" if none." },
+          "category": {
+            "type": "string",
+            "enum": ["MISSING_REQUIREMENT", "BUG", "SUSPICIOUS_IMPLEMENTATION", "REGRESSION_RISK", "MISSING_TEST", "OTHER"],
+            "description": "MISSING_REQUIREMENT: criterion not or partly implemented. BUG: visibly incorrect behaviour (not missing tests, not unimplemented requirements). SUSPICIOUS_IMPLEMENTATION: concrete risky choice, defect not established. REGRESSION_RISK: plausible negative impact on existing behaviour via a concrete code path. MISSING_TEST: inadequate test coverage. OTHER: none of these, use sparingly."
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["CONFIRMED", "POTENTIAL", "UNVERIFIED"],
+            "description": "CONFIRMED: visible in the quoted code. POTENTIAL: concrete plausible problem the material cannot establish. UNVERIFIED: cannot be checked with the material."
+          },
+          "severity": {
+            "type": "string",
+            "enum": ["HIGH", "MEDIUM", "LOW", "INFO"],
+            "description": "Actual impact. HIGH: major correctness, data integrity, security or core requirement impact. MEDIUM: meaningful but limited. LOW: minor. INFO: observation without a demonstrated problem."
+          },
+          "confidence": {
+            "type": "string",
+            "enum": ["HIGH", "MEDIUM", "LOW"],
+            "description": "HIGH: directly supported by clear evidence (never for POTENTIAL or UNVERIFIED). MEDIUM: strong indication, some context missing. LOW: weak support."
+          }
+        },
+        "required": ["title", "description", "kind", "severity", "category", "confidence", "acceptanceCriterionId", "evidence"]
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "description": "What could not be checked with the material provided.",
+      "items": { "type": "string" }
+    }
+  },
+  "required": ["summary", "acceptanceCriteria", "findings", "limitations"]
+}

@@ -1,0 +1,48 @@
+# PR Sentinel - local overrides (template).
+#
+# 1. Copy this file to config/application-local.yml (that copy is git-ignored and never packaged in the jar).
+# 2. Uncomment and change only what you need; everything else comes from src/main/resources/application.yml.
+# 3. Start the application with the "local" profile:
+#      IntelliJ:   Run configuration -> Active profiles: local
+#      Maven:      .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local"
+#      Jar:        java -jar target\pr-sentinel-0.0.1-SNAPSHOT.jar --spring.profiles.active=local
+#    Start it from the project folder: Spring Boot reads ./config/ relative to the working directory.
+#
+# This example switches GitLab to a real instance. For mock mode, delete the gitlab and code-source blocks
+# (or set client: mock / provider: mock), or simply start without the "local" profile.
+
+pr-sentinel:
+  gitlab:
+    # "rest" = real GitLab REST API (read-only), "mock" = built-in sample data
+    client: rest
+    # Your GitLab instance, without /api/v4 (required for "rest")
+    base-url: https://gitlab.com
+    # Access token with the read_api scope (and at least Reporter access to the project).
+    # Leave empty for public projects. Paste a real token only into your git-ignored copy, never into this template.
+    token: ""
+    # timeout-seconds: 30
+    # max-source-files: 500
+  code-source:
+    # "gitlab" = Java sources from the same GitLab at the merge request's head commit, "mock" = sample repository
+    provider: gitlab
+  # jira:
+  #   # "rest" = Jira Cloud REST API v3 (read-only), "mock" = built-in sample tickets
+  #   client: rest
+  #   base-url: https://your-site.atlassian.net
+  #   # Atlassian account email + API token (id.atlassian.com > Security > API tokens); only in your copy
+  #   email: ""
+  #   api-token: ""
+  #   # Optional: custom field that holds the acceptance criteria, e.g. customfield_10035
+  #   # acceptance-criteria-field: ""
+  #   # Recommended with real Jira: your project keys, so that look-alikes (e.g. SGTIN-96) are ignored
+  #   project-keys: DEMO
+  # review:
+  #   # "disabled" skips the AI review (fast first test); "ollama" uses the local model
+  #   provider: disabled
+  #   ollama:
+  #     base-url: http://localhost:11434
+  #     model: qwen2.5-coder:7b
+  #     timeout-seconds: 600
+
+# server:
+#   port: 8089

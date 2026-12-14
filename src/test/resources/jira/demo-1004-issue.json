@@ -1,0 +1,34 @@
+{
+  "id": "10004",
+  "key": "DEMO-1004",
+  "self": "http://jira.test/rest/api/3/issue/10004",
+  "fields": {
+    "summary": "Limit product discounts",
+    "status": { "name": "In Review", "statusCategory": { "key": "indeterminate" } },
+    "issuetype": { "name": "Story", "subtask": false },
+    "description": {
+      "type": "doc",
+      "version": 1,
+      "content": [
+        { "type": "paragraph", "content": [
+          { "type": "text", "text": "As a catalog manager, I want discounts to be limited so that products are never sold below half their price. Reviewed by " },
+          { "type": "mention", "attrs": { "id": "demo-account", "text": "@demo-user-a" } } ] },
+        { "type": "heading", "attrs": { "level": 3 }, "content": [ { "type": "text", "text": "Acceptance Criteria" } ] },
+        { "type": "orderedList", "attrs": { "order": 1 }, "content": [
+          { "type": "listItem", "content": [
+            { "type": "paragraph", "content": [
+              { "type": "text", "text": "Discounts above " },
+              { "type": "text", "text": "50 percent", "marks": [ { "type": "strong" } ] },
+              { "type": "text", "text": " are rejected with a validation error." } ] } ] },
+          { "type": "listItem", "content": [
+            { "type": "paragraph", "content": [ { "type": "text", "text": "Negative discounts are rejected." } ] },
+            { "type": "bulletList", "content": [
+              { "type": "listItem", "content": [
+                { "type": "paragraph", "content": [ { "type": "text", "text": "Including -0.01." } ] } ] } ] } ] },
+          { "type": "listItem", "content": [
+            { "type": "paragraph", "content": [ { "type": "text", "text": "Discounted prices are rounded to two decimal places (half up)." } ] } ] } ] },
+        { "type": "paragraph", "content": [ { "type": "text", "text": "Notes: rounding follows the finance team's rules." } ] }
+      ]
+    }
+  }
+}

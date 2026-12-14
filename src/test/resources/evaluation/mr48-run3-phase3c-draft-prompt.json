@@ -1,0 +1,75 @@
+{
+  "status" : "COMPLETED",
+  "summary" : "The merge request implements the required functionality for limiting product discounts to 50 percent, validating discounts, and rounding discounted prices to two decimal places. The provided tests cover the validation of discounts and the rounding of prices, but they do not cover the case where a negative discount is applied.",
+  "model" : "ollama/qwen2.5-coder:7b",
+  "durationMs" : 230675,
+  "acceptanceCriteria" : [ {
+    "id" : "AC-1",
+    "text" : "Discounts above 50 percent are rejected with a validation error.",
+    "status" : "IMPLEMENTED",
+    "explanation" : "The test checks that an IllegalArgumentException is thrown when a discount above 50 percent is applied.\n- [SATISFIED] Discounts above 50 percent are rejected with a validation error.: Checks if the discount percentage is greater than 50 percent and throws an IllegalArgumentException if it is. (src/main/java/com/example/catalog/product/ProductService.java:28-30)\nTest coverage: src/test/java/com/example/catalog/product/ProductServiceTest.java:25",
+    "evidence" : [ {
+      "filePath" : "src/main/java/com/example/catalog/product/ProductService.java",
+      "startLine" : 28,
+      "endLine" : 30,
+      "snippet" : "if (percent.signum() < 0 || percent.compareTo(MAX_DISCOUNT_PERCENT) > 0) {\n    throw new IllegalArgumentException(\"Discount must be between 0 and 50 percent.\");\n}",
+      "verified" : true
+    }, {
+      "filePath" : "src/test/java/com/example/catalog/product/ProductServiceTest.java",
+      "startLine" : 26,
+      "endLine" : 26,
+      "snippet" : "assertThrows(IllegalArgumentException.class, () -> service.applyDiscount(\"SKU-1\", new BigDecimal(\"60\")));",
+      "verified" : true
+    } ]
+  }, {
+    "id" : "AC-2",
+    "text" : "Negative discounts are rejected.",
+    "status" : "NOT_IMPLEMENTED",
+    "explanation" : "The test does not cover the case where a negative discount is applied.\n- [SATISFIED] Negative discounts are rejected.: Checks if the discount percentage is negative and throws an IllegalArgumentException if it is. (src/main/java/com/example/catalog/product/ProductService.java:28-30)\nTest coverage: src/test/java/com/example/catalog/product/ProductServiceTest.java:25",
+    "evidence" : [ {
+      "filePath" : "src/main/java/com/example/catalog/product/ProductService.java",
+      "startLine" : 28,
+      "endLine" : 30,
+      "snippet" : "if (percent.signum() < 0 || percent.compareTo(MAX_DISCOUNT_PERCENT) > 0) {\n    throw new IllegalArgumentException(\"Discount must be between 0 and 50 percent.\");\n}",
+      "verified" : true
+    } ]
+  }, {
+    "id" : "AC-3",
+    "text" : "Discounted prices are rounded to two decimal places (half up).",
+    "status" : "IMPLEMENTED",
+    "explanation" : "The test checks that the discounted price is rounded to two decimal places.\n- [SATISFIED] Discounted prices are rounded to two decimal places (half up).: Rounds the discounted price to two decimal places using RoundingMode.HALF_UP. (src/main/java/com/example/catalog/product/ProductService.java:32)\nTest coverage: src/test/java/com/example/catalog/product/ProductServiceTest.java:16-21",
+    "evidence" : [ {
+      "filePath" : "src/main/java/com/example/catalog/product/ProductService.java",
+      "startLine" : 34,
+      "endLine" : 34,
+      "snippet" : "product.price().multiply(factor).setScale(2, RoundingMode.HALF_UP)",
+      "verified" : true
+    }, {
+      "filePath" : "src/test/java/com/example/catalog/product/ProductServiceTest.java",
+      "startLine" : 17,
+      "endLine" : 21,
+      "snippet" : "repository.save(new Product(\"SKU-1\", \"Garden chair\", new BigDecimal(\"40.00\")));\n\nProduct discounted = service.applyDiscount(\"SKU-1\", new BigDecimal(\"25\"));\n\nassertEquals(new BigDecimal(\"30.00\"), discounted.price());",
+      "verified" : true
+    } ]
+  } ],
+  "findings" : [ {
+    "id" : "F-1",
+    "kind" : "CONFIRMED",
+    "severity" : "MEDIUM",
+    "category" : "MISSING_TEST",
+    "title" : "MISSING_TEST",
+    "description" : "The acceptance criterion AC-2 (Negative discounts are rejected) is not covered by the provided tests.",
+    "acceptanceCriterionId" : "AC-2",
+    "evidence" : [ {
+      "filePath" : "src/test/java/com/example/catalog/product/ProductServiceTest.java",
+      "startLine" : 26,
+      "endLine" : 26,
+      "snippet" : "assertThrows(IllegalArgumentException.class, () -> service.applyDiscount(\"SKU-1\", new BigDecimal(\"60\")));",
+      "verified" : true
+    } ],
+    "confidence" : "HIGH",
+    "verificationNote" : "1 of 1 evidence item(s) found in the diff or source."
+  } ],
+  "limitations" : [ "Automated static review by a language model: findings are suggestions that need developer confirmation.", "The model only sees the diff, the ticket and the source files listed in the review material; it does not compile or run the code.", "The impact analysis did not provide information about the related tests for the changed code." ],
+  "warnings" : [ "AC-2 is NOT_IMPLEMENTED although all of the model's own checks are SATISFIED; the status is kept." ]
+}

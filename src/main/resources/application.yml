@@ -1,0 +1,104 @@
+# PR Sentinel - main configuration with safe defaults (mock GitLab, mock Jira, mock sources, local Ollama).
+#
+# Local overrides, including a GitLab token, belong in config/application-local.yml (git-ignored, outside the
+# jar). Create it from config/application-local.example.yml and start the application with the "local" profile.
+# Never put a real token in this file.
+
+spring:
+  application:
+    name: pr-sentinel
+
+server:
+  # HTTP port. Change it in config/application-local.yml if 8080 is taken.
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # Expose only the health endpoint over HTTP (/actuator/health).
+        include: health
+  endpoint:
+    health:
+      # Do not reveal component details (disk, etc.) to anonymous callers.
+      show-details: never
+
+# Application-specific settings
+pr-sentinel:
+  display-name: PR Sentinel
+  gitlab:
+    # Which GitLabClient implementation to use: "mock" (in-memory sample data, no network) or "rest"
+    # (real GitLab REST API, read-only GET requests). For real merge requests also set
+    # pr-sentinel.code-source.provider=gitlab so that the Java sources come from the same GitLab.
+    client: mock
+    # Used only by the "rest" client and the "gitlab" code source provider.
+    # Base URL of the GitLab instance, without /api/v4, e.g. https://gitlab.example.com (required for "rest"/"gitlab").
+    base-url: ""
+    # Access token with the read_api scope. Set it only in config/application-local.yml, never here.
+    # Empty = no token: only public projects are accessible.
+    token: ""
+    # Connect and read timeout of each GitLab request.
+    timeout-seconds: 30
+    # The code source provider loads every Java file with one request; larger repositories are refused.
+    max-source-files: 500
+  jira:
+    # Which JiraClient implementation to use: "mock" (in-memory sample tickets, no network) or "rest"
+    # (Jira Cloud REST API v3, read-only).
+    client: mock
+    # Used only by the "rest" client. Jira Cloud site, e.g. https://your-site.atlassian.net (required for "rest").
+    base-url: ""
+    # Atlassian account email and API token (HTTP Basic). Set them only in config/application-local.yml, never here.
+    # Empty = no credentials: only issues visible to anonymous users are accessible.
+    email: ""
+    api-token: ""
+    # Connect and read timeout of each Jira request.
+    timeout-seconds: 30
+    # Optional custom field holding the acceptance criteria (e.g. customfield_10035); empty = description only.
+    acceptance-criteria-field: ""
+    # Comma-separated Jira project keys whose issue keys may be linked to pull requests, e.g. "DEMO,SAMPLE".
+    # Recommended: prevents look-alikes such as SGTIN-96 being treated as tickets.
+    # Empty (default) = accept any key-shaped text except well-known technical terms (UTF-8, SHA-256, ...).
+    # The mock data uses the synthetic project key DEMO.
+    project-keys: ""
+  code-source:
+    # Which CodeSourceProvider supplies the repository's Java files for code impact analysis:
+    # "mock" (synthetic catalog repository on the classpath, mock project 101) or "gitlab" (GitLab repository
+    # API at the merge request's head commit, using the pr-sentinel.gitlab.* settings above).
+    provider: mock
+  review:
+    # Language model for the AI review: "ollama" (local Ollama server) or "disabled" (review SKIPPED).
+    provider: ollama
+    # Size limits for the material sent to the model (characters).
+    max-source-chars: 40000
+    max-diff-chars: 30000
+    # Show source files as excerpts (relevant methods only, real line numbers) instead of whole files.
+    source-excerpts: true
+    ollama:
+      base-url: http://localhost:11434
+      # The model must be pulled first: ollama pull qwen2.5-coder:7b
+      model: qwen2.5-coder:7b
+      # Local models can take minutes on a laptop; the webhook waits for the review.
+      timeout-seconds: 600
+      # Context window (tokens) requested from Ollama; the review material needs more than Ollama's default.
+      # It holds the prompt and the answer together.
+      context-window: 16384
+      # Maximum length of the model's answer (tokens). A normal review needs about 600-1500.
+      max-output-tokens: 3072
+  retrieval:
+    # Code retrieval for the AI review (RAG, in progress: only the embedding client exists so far).
+    embedding:
+      # Embedding model for semantic code search: "ollama" (local Ollama server) or "disabled".
+      provider: ollama
+      ollama:
+        base-url: http://localhost:11434
+        # The model must be pulled first: ollama pull nomic-embed-text
+        model: nomic-embed-text
+        # Read timeout of one batch request.
+        timeout-seconds: 120
+        # Texts sent per request.
+        batch-size: 32
+        # Tokens per text the model reads; longer texts are shortened by Ollama.
+        context-window: 8192
+        # Task prefixes expected by nomic-embed-text (a space is added after them). Empty for models without prefixes.
+        document-prefix: "search_document:"
+        query-prefix: "search_query:"
